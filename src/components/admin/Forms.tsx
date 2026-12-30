@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormResult } from "@/lib/actions";
 
@@ -30,18 +30,25 @@ export function ActionForm({ action, children, className }: {
 }
 
 export function GuestLink({ path, id }: { path: string; id: string }) {
-  const [copiedPath, setCopiedPath] = useState("");
-  const [copyError, setCopyError] = useState(false);
+  const [feedback, setFeedback] = useState<{ path: string; error: boolean } | null>(null);
   const [origin, setOrigin] = useState("");
   const value = origin + path;
+  const message = feedback?.path === path
+    ? feedback.error ? "Seleccioná y copiá el enlace del campo." : "Enlace copiado."
+    : "";
+
+  useEffect(() => {
+    if (!feedback || feedback.error) return;
+    const timeout = window.setTimeout(() => setFeedback(null), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [feedback]);
 
   async function copy() {
     const currentOrigin = window.location.origin;
     setOrigin(currentOrigin);
     try {
       await navigator.clipboard.writeText(currentOrigin + path);
-      setCopiedPath(path);
-      setCopyError(false);
+      setFeedback({ path, error: false });
     } catch {
       const field = document.getElementById(id);
       if (field instanceof HTMLInputElement) {
@@ -49,7 +56,7 @@ export function GuestLink({ path, id }: { path: string; id: string }) {
         field.focus();
         field.select();
       }
-      setCopyError(true);
+      setFeedback({ path, error: true });
     }
   }
 
@@ -65,8 +72,8 @@ export function GuestLink({ path, id }: { path: string; id: string }) {
           }} />
         <button className="panel-button secondary" type="button" onClick={copy}>Copiar enlace</button>
       </div>
-      <p className="copy-feedback" role="status">
-        {copyError ? "Seleccioná y copiá el enlace del campo." : copiedPath === path ? "Enlace copiado." : ""}
+      <p className="copy-feedback" role="status" aria-atomic="true">
+        {message && <span className="copy-feedback-message page-enter" data-error={feedback?.error}>{message}</span>}
       </p>
     </>
   );
