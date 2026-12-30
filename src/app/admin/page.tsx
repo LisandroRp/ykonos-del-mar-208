@@ -1,21 +1,20 @@
 import Link from "next/link";
+import { AccountAccessFields } from "@/components/admin/AccountAccessFields";
 import { CreatePanel } from "@/components/admin/CreatePanel";
 import { ActionForm, Submit } from "@/components/admin/Forms";
 import { Panel } from "@/components/admin/Panel";
-import { addOwner, addUnit, assignOwner } from "@/lib/actions";
+import { addUnit } from "@/lib/actions";
+import { addAccount, changeAccountPassword, editAccount } from "@/lib/account-actions";
 import { EMAIL_MAX_LENGTH, PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH } from "@/lib/account-policy";
 import { requireSuperadmin } from "@/lib/auth";
-import { listOwners, listUnits } from "@/lib/store";
+import { listAccounts, listUnits } from "@/lib/store";
 
 export const metadata = { title: "Administración" };
 
-function UnitOptions({ units }: { units: Awaited<ReturnType<typeof listUnits>> }) {
-  return units.map(({ number }) => <option key={number} value={number}>Departamento {number}</option>);
-}
-
 export default async function Admin() {
   const user = await requireSuperadmin();
-  const [units, owners] = await Promise.all([listUnits(), listOwners()]);
+  const [units, accounts] = await Promise.all([listUnits(), listAccounts()]);
+  const unitOptions = units.map(({ number }) => ({ value: number, label: `Departamento ${number}` }));
   return (
     <Panel user={user}>
       <div className="panel-title">
@@ -24,7 +23,10 @@ export default async function Admin() {
             <p className="brand-label">Superadministración</p>
             <h1>Departamentos</h1>
           </div>
-          <Link className="panel-button secondary" href="/admin/plantilla">Plantilla</Link>
+          <div className="panel-actions">
+            <a className="panel-button secondary" href="/admin/respaldo" download>Descargar respaldo</a>
+            <Link className="panel-button secondary" href="/admin/plantilla">Plantilla</Link>
+          </div>
         </div>
         <p>Abrí una guía o administrá las cuentas del edificio.</p>
       </div>
@@ -54,10 +56,10 @@ export default async function Admin() {
           </CreatePanel>
 
           <CreatePanel title="Crear usuario">
-            <ActionForm action={addOwner} className="panel-form">
+            <ActionForm action={addAccount} className="panel-form">
               <label>Correo electrónico<input name="username" type="email" autoComplete="off" autoCapitalize="none" maxLength={EMAIL_MAX_LENGTH} required /></label>
               <label>Contraseña<input type="password" name="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} required /><small>Al menos {PASSWORD_MIN_LENGTH} caracteres.</small></label>
-              <label>Departamento<select name="unit" required defaultValue=""><option value="" disabled>Elegí un departamento</option><UnitOptions units={units} /></select></label>
+              <AccountAccessFields units={unitOptions} />
               <Submit>Crear usuario</Submit>
             </ActionForm>
           </CreatePanel>
@@ -65,20 +67,40 @@ export default async function Admin() {
       </div>
 
       <section className="panel-card owners-panel">
-        <div className="card-heading"><h2>Usuarios asignados</h2><span className="panel-count">{owners.length}</span></div>
-        {owners.length === 0 ? <p className="panel-muted">Todavía no hay usuarios asignados.</p> : (
-          <ul className="panel-list">
-            {owners.map((owner) => (
-              <li key={owner.id} className="owner-row">
-                <strong>{owner.username}</strong>
-                <ActionForm key={owner.unit} action={assignOwner.bind(null, owner.id)} className="assignment-form">
-                  <select aria-label={`Departamento de ${owner.username}`} name="unit" defaultValue={owner.unit}><UnitOptions units={units} /></select>
-                  <Submit quiet>Actualizar asignación</Submit>
-                </ActionForm>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="card-heading"><h2>Usuarios</h2><span className="panel-count">{accounts.length}</span></div>
+        <p>Al cambiar permisos o contraseña se cierran las sesiones de esa cuenta.</p>
+        <ul className="account-list">
+          {accounts.map((account) => (
+            <li key={account.id} className="account-card">
+              <div className="card-heading">
+                <strong className="account-email">{account.username}{account.id === user.id ? " · Tu cuenta" : ""}</strong>
+                <div className="account-badges">
+                  <span className="panel-count">{account.role === "superadmin" ? "Superadmin" : `Dueño · ${account.unit}`}</span>
+                  <span className="account-status" data-active={account.active === 1}>{account.active ? "Activo" : "Desactivado"}</span>
+                </div>
+              </div>
+              <div className="account-forms">
+                <CreatePanel title="Permisos y acceso">
+                  <ActionForm key={`${account.role}-${account.unit}-${account.active}`}
+                    action={editAccount.bind(null, account.id)} className="panel-form">
+                    <AccountAccessFields role={account.role} unit={account.unit} active={account.active}
+                      showActive units={unitOptions} />
+                    <Submit quiet>Guardar permisos</Submit>
+                  </ActionForm>
+                </CreatePanel>
+                <CreatePanel title="Cambiar contraseña">
+                  <ActionForm action={changeAccountPassword.bind(null, account.id)} className="panel-form">
+                    <label>Nueva contraseña<input type="password" name="password" autoComplete="new-password"
+                      minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} required /></label>
+                    <label>Repetir contraseña<input type="password" name="confirmation" autoComplete="new-password"
+                      minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} required /></label>
+                    <Submit quiet>Cambiar contraseña</Submit>
+                  </ActionForm>
+                </CreatePanel>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
     </Panel>
   );

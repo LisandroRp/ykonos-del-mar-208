@@ -31,10 +31,8 @@ export function ActionForm({ action, children, className }: {
 
 export function GuestLink({ path, id }: { path: string; id: string }) {
   const [feedback, setFeedback] = useState<{ path: string; error: boolean } | null>(null);
-  const [origin, setOrigin] = useState("");
-  const value = origin + path;
   const message = feedback?.path === path
-    ? feedback.error ? "Seleccioná y copiá el enlace del campo." : "Enlace copiado."
+    ? feedback.error ? "No se pudo copiar el enlace. Intentá de nuevo." : "Enlace copiado."
     : "";
 
   useEffect(() => {
@@ -45,17 +43,10 @@ export function GuestLink({ path, id }: { path: string; id: string }) {
 
   async function copy() {
     const currentOrigin = window.location.origin;
-    setOrigin(currentOrigin);
     try {
       await navigator.clipboard.writeText(currentOrigin + path);
       setFeedback({ path, error: false });
     } catch {
-      const field = document.getElementById(id);
-      if (field instanceof HTMLInputElement) {
-        field.value = currentOrigin + path;
-        field.focus();
-        field.select();
-      }
       setFeedback({ path, error: true });
     }
   }
@@ -63,14 +54,8 @@ export function GuestLink({ path, id }: { path: string; id: string }) {
   return (
     <>
       <div className="link-controls">
-        <input id={id} aria-label="Enlace para huéspedes" value={value} readOnly spellCheck={false}
-          onFocus={(event) => {
-            const fullLink = window.location.origin + path;
-            setOrigin(window.location.origin);
-            event.currentTarget.value = fullLink;
-            event.currentTarget.select();
-          }} />
-        <button className="panel-button secondary" type="button" onClick={copy}>Copiar enlace</button>
+        <span id={id} className="guest-link-text">{path}</span>
+        <button className="panel-button secondary" type="button" aria-describedby={id} onClick={copy}>Copiar enlace</button>
       </div>
       <p className="copy-feedback" role="status" aria-atomic="true">
         {message && <span className="copy-feedback-message page-enter" data-error={feedback?.error}>{message}</span>}

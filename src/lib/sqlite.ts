@@ -20,6 +20,7 @@ export function sqliteDb() {
   try {
     database.exec(`
       PRAGMA busy_timeout = 5000;
+      PRAGMA foreign_keys = ON;
       PRAGMA journal_mode = WAL;
 
       CREATE TABLE IF NOT EXISTS units (
@@ -48,7 +49,9 @@ export function sqliteDb() {
         CHECK ((role = 'superadmin' AND unit IS NULL) OR (role = 'owner' AND unit IS NOT NULL))
       ) STRICT;
 
-      CREATE UNIQUE INDEX IF NOT EXISTS only_one_superadmin ON users(role) WHERE role = 'superadmin';
+      CREATE TABLE IF NOT EXISTS account_guard (
+        id INTEGER PRIMARY KEY CHECK (id = 1)
+      ) STRICT;
 
       CREATE TABLE IF NOT EXISTS sessions (
         tokenHash TEXT PRIMARY KEY,
@@ -57,6 +60,12 @@ export function sqliteDb() {
       ) STRICT;
     `);
     database.exec("BEGIN IMMEDIATE");
+    const columns = database.prepare("PRAGMA table_info(users)").all();
+    if (!columns.some((column) => column.name === "active")) {
+      database.exec("ALTER TABLE users ADD COLUMN active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1))");
+    }
+    database.exec("DROP INDEX IF EXISTS only_one_superadmin");
+    database.prepare("INSERT INTO account_guard (id) VALUES (1) ON CONFLICT(id) DO NOTHING").run();
     database.prepare(`
       INSERT INTO units (number, contents, permanent, rotating, renewedAt)
       VALUES (?, ?, ?, ?, ?) ON CONFLICT(number) DO NOTHING

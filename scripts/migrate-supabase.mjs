@@ -38,15 +38,20 @@ try {
   } finally {
     snapshot.close();
   }
-  if (data.users.filter(({ role }) => role === "superadmin").length !== 1 || data.template.length !== 1) {
-    throw new Error("La base local debe tener un superadmin y una plantilla antes de migrar.");
+  if (data.users.filter(({ role, active }) => role === "superadmin" && (active ?? 1) === 1).length < 1 || data.template.length !== 1) {
+    throw new Error("La base local debe tener al menos un superadmin activo y una plantilla antes de migrar.");
   }
-  const checksum = createHash("sha256").update(JSON.stringify(data)).digest("hex");
+  const canonicalData = {
+    ...data,
+    users: data.users.map(({ active, ...user }) => active === undefined || active === 1 ? user : { ...user, active })
+  };
+  const checksum = createHash("sha256").update(JSON.stringify(canonicalData)).digest("hex");
   const schema = readFileSync(new URL("../database/schema.sql", import.meta.url), "utf8");
 
   const imported = await sql.begin(async (tx) => {
     await tx`SELECT pg_advisory_xact_lock(208, 1)`;
     await tx.unsafe(schema).simple();
+    await tx.unsafe(readFileSync(new URL("../database/account-management.sql", import.meta.url), "utf8")).simple();
     const [previous] = await tx`SELECT checksum FROM ykonos.imports WHERE name = 'sqlite-v1'`;
     if (previous) {
       if (previous.checksum !== checksum) throw new Error("La importación ya se hizo con otra versión local. No se sobrescribieron los datos de Supabase.");
@@ -70,8 +75,8 @@ try {
     }
     for (const user of data.users) {
       await tx`
-        INSERT INTO ykonos.users (id, username, "passwordHash", role, unit)
-        VALUES (${user.id}, ${user.username}, ${user.passwordHash}, ${user.role}, ${user.unit})
+        INSERT INTO ykonos.users (id, username, "passwordHash", role, unit, active)
+        VALUES (${user.id}, ${user.username}, ${user.passwordHash}, ${user.role}, ${user.unit}, ${user.active ?? 1})
       `;
     }
     await tx`

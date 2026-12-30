@@ -4,10 +4,9 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { requireSuperadmin, requireUnitUser, signIn, signOut } from "./auth";
-import { hashPassword } from "./credentials";
 import { isAccountEmail, isAccountPassword, PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH } from "./account-policy";
 import { guideFields, scheduleFields, timePattern, unitPattern, type GuideContent, type InventoryGroup, type GuideRule } from "./guide-model";
-import { createOwner, createUnit, getUnit, reassignOwner, renewUnitLink, saveUnit } from "./store";
+import { createUnit, getUnit, renewUnitLink, saveUnit } from "./store";
 
 const passwordError = `La contraseña debe tener de ${PASSWORD_MIN_LENGTH} a ${PASSWORD_MAX_LENGTH} caracteres.`;
 
@@ -40,31 +39,6 @@ export async function addUnit(_: FormResult, form: FormData): Promise<FormResult
   if (!await createUnit(number)) return { error: "Ese departamento ya existe." };
   revalidatePath("/admin");
   redirect(`/${number}`);
-}
-
-export async function addOwner(_: FormResult, form: FormData): Promise<FormResult> {
-  await requireSuperadmin();
-  const username = read(form, "username").trim().toLowerCase();
-  const password = read(form, "password");
-  const unit = read(form, "unit");
-  if (!isAccountEmail(username)) return { error: "Ingresá un correo electrónico válido." };
-  if (!isAccountPassword(password)) return { error: passwordError };
-  if (!unitPattern.test(unit) || !await getUnit(unit)) return { error: "Elegí un departamento de la lista." };
-
-  const created = await createOwner(username, hashPassword(password), unit);
-  if (!created) return { error: "Ya existe una cuenta con ese correo." };
-  revalidatePath("/admin");
-  return { message: `Cuenta creada para el departamento ${unit}.` };
-}
-
-export async function assignOwner(id: number, _: FormResult, form: FormData): Promise<FormResult> {
-  await requireSuperadmin();
-  const unit = read(form, "unit");
-  if (!unitPattern.test(unit) || !await getUnit(unit)) return { error: "Elegí un departamento de la lista." };
-  const assigned = await reassignOwner(id, unit);
-  if (!assigned) return { error: "La cuenta ya no está disponible." };
-  revalidatePath("/admin");
-  return { message: `Departamento ${unit} asignado.` };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

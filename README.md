@@ -23,6 +23,7 @@ En **Enlaces de huéspedes** están el permanente y el renovable. Ambos siguen e
 ```sh
 npm run lint
 npm run typecheck
+npm run test:accounts
 npm run build
 ```
 
@@ -64,3 +65,29 @@ Fuentes del certificado y la conexión:
 - https://supabase.com/docs/guides/integrations/build-a-supabase-oauth-integration/database-token-access-for-trusted-partners
 - https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
 - https://supabase.com/docs/guides/database/connecting-to-postgres
+
+## Administración de cuentas
+
+Se pueden crear varios superadmins desde el panel. El rol Dueño requiere un
+departamento y permite editar solamente su guía y sus enlaces. El rol Superadmin
+permite administrar todas las unidades, las cuentas y la plantilla.
+
+El panel permite cambiar roles, reasignar departamentos, activar o desactivar
+cuentas y restablecer contraseñas. Los cambios cierran las sesiones de la cuenta
+afectada. Siempre debe quedar al menos un superadmin activo, incluso ante cambios
+simultáneos.
+
+Antes de publicar esta versión sobre una base que ya fue migrada, ejecutá:
+
+```sh
+npm run db:update-accounts
+```
+
+Esta actualización agrega el estado activo a las cuentas existentes y permite
+varios superadmins. No es necesario reimportar la base SQLite. Para probar estos
+cambios en local antes de actualizar Supabase, ejecutá
+`DATABASE_URL= npm run dev -- --hostname 127.0.0.1` para usar la copia SQLite local.
+
+El superadmin puede descargar un respaldo JSON desde el panel. Incluye las guías,
+la plantilla, los enlaces privados y las cuentas con sus contraseñas hasheadas.
+Guardalo como información privada. Las sesiones abiertas quedan fuera del respaldo.

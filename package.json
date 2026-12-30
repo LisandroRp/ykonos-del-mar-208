@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "setup:local": "node scripts/setup-local.mjs",
-    "db:migrate": "node scripts/migrate-supabase.mjs"
+    "db:migrate": "node scripts/migrate-supabase.mjs",
+    "db:update-accounts": "node scripts/update-accounts.mjs",
+    "test:accounts": "node --test scripts/test-accounts.mjs"
   },
   "dependencies": {
     "next": "16.3.4",

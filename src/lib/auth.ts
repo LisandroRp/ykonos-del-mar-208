@@ -39,14 +39,15 @@ export async function signIn(username: string, password: string) {
   const now = Date.now();
   if (user && user.retryAfter > now && user.failedLogins >= 6) return null;
   const valid = checkPassword(password, user?.passwordHash);
-  if (!user) return null;
+  if (!user || user.active !== 1) return null;
   if (!valid) {
     await recordFailedLogin(user.id, now, now + RETRY_WINDOW);
     return null;
   }
 
   const token = randomCode();
-  await startSession(user.id, digest(token), now + SESSION_SECONDS * 1000);
+  const created = await startSession(user.id, user.passwordHash, digest(token), now + SESSION_SECONDS * 1000);
+  if (!created) return null;
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     secure: secureCookies,

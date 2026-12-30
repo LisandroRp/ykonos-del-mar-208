@@ -14,7 +14,7 @@ export function Panel({ user, children }: { user: User; children: React.ReactNod
             <div>Ykonos del Mar<small>Administración de guías</small></div>
           </div>
           <div className="panel-account">
-            <span>{user.username}</span>
+            <span>{user.username}<small>{user.role === "superadmin" ? "Superadmin" : `Dueño · ${user.unit}`}</small></span>
             <form action={logout}><Submit quiet>Cerrar sesión</Submit></form>
           </div>
         </div>
