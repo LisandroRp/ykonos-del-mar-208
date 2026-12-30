@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: {
+    "/*": ["./database/supabase-ca.crt"]
+  },
   images: {
     remotePatterns: [
       {

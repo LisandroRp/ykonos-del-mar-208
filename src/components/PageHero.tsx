@@ -2,6 +2,7 @@ import Link from "next/link";
 import { heroImage } from "@/data/site";
 
 type PageHeroProps = {
+  homeHref: string;
   title: React.ReactNode;
   subtitle?: string;
   badge?: boolean;
@@ -9,6 +10,7 @@ type PageHeroProps = {
 };
 
 export function PageHero({
+  homeHref,
   title,
   subtitle,
   badge = false,
@@ -24,7 +26,8 @@ export function PageHero({
       }}
     >
       <Link
-        href="/"
+        prefetch={false}
+        href={homeHref}
         aria-label="Volver al inicio"
         className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-black/20 text-xl font-light text-white backdrop-blur-md transition hover:bg-black/30"
       >

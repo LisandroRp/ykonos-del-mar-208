@@ -6,10 +6,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Ykonos del Mar · Departamento 208",
-    template: "%s · Ykonos del Mar 208"
+    default: "Ykonos del Mar",
+    template: "%s · Ykonos del Mar"
   },
-  description: "Guía del Departamento 208 en Ykonos del Mar, Pinamar.",
+  description: "Guías de estadía de Ykonos del Mar, Pinamar.",
+  referrer: "no-referrer",
   robots: {
     index: false,
     follow: false,
@@ -19,10 +20,10 @@ export const metadata: Metadata = {
     }
   },
   openGraph: {
-    title: "Ykonos del Mar · Departamento 208",
-    description: "Guía del Departamento 208 en Ykonos del Mar, Pinamar.",
+    title: "Ykonos del Mar",
+    description: "Guías de estadía de Ykonos del Mar, Pinamar.",
     url: "/",
-    siteName: "Ykonos del Mar · Departamento 208",
+    siteName: "Ykonos del Mar",
     images: [
       {
         url: "/og.jpg",
@@ -44,8 +45,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ykonos del Mar · Departamento 208",
-    description: "Guía del Departamento 208 en Ykonos del Mar, Pinamar.",
+    title: "Ykonos del Mar",
+    description: "Guías de estadía de Ykonos del Mar, Pinamar.",
     images: ["/og.jpg"]
   },
   icons: {

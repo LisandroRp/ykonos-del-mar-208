@@ -1,17 +1,13 @@
 import { Footer } from "@/components/Footer";
 import { PageHero } from "@/components/PageHero";
 import { SectionTitle } from "@/components/SectionTitle";
-import { amenities, services } from "@/data/building";
+import type { SharedGuide } from "@/lib/shared-guide";
 import { poolImage } from "@/data/site";
 
-export const metadata = {
-  title: "Edificio y Amenities"
-};
-
-export default function BuildingPage() {
+export function BuildingSection({ homeHref, building }: { homeHref: string; building: SharedGuide["building"] }) {
   return (
     <div className="page-shell bg-paperWarm">
-      <PageHero
+      <PageHero homeHref={homeHref}
         badge
         title={
           <>
@@ -19,20 +15,19 @@ export default function BuildingPage() {
             amenities
           </>
         }
-        subtitle="Espacios pensados para disfrutar Pinamar tanto dentro como fuera del departamento."
+        subtitle={building.subtitle}
       />
 
       <main className="px-3.5 pb-12 pt-7 min-[451px]:px-4">
         <section className="px-1 pb-8">
           <div className="mb-2 text-[10px] font-bold uppercase tracking-[2px] text-[#8b8984]">
-            Living Hotel & SPA
+            {building.introLabel}
           </div>
           <h2 className="mb-3 max-w-[520px] text-[27px] font-semibold leading-[1.18] tracking-[-.5px]">
-            Todo lo que necesitás, sin salir del edificio.
+            {building.introTitle}
           </h2>
           <p className="m-0 max-w-[580px] text-sm leading-6 text-[#74716c]">
-            Ykonos del Mar combina espacios de descanso, entretenimiento y
-            servicios para hacer más cómoda tu estadía.
+            {building.introDescription}
           </p>
         </section>
 
@@ -44,31 +39,31 @@ export default function BuildingPage() {
         >
           <div>
             <div className="mb-1 text-[10px] font-semibold uppercase tracking-[2px] opacity-80">
-              Relax
+              {building.poolLabel}
             </div>
             <div className="text-[23px] font-semibold">
-              Piscina exterior climatizada
+              {building.poolTitle}
             </div>
           </div>
         </section>
 
         <section>
           <SectionTitle title="Amenities">
-            Espacios disponibles dentro de Ykonos del Mar.
+            {building.amenitiesIntro}
           </SectionTitle>
 
-          <div className="mb-8 grid grid-cols-2 gap-3">
-            {amenities.map((amenity) => (
+          <div className="mb-8 grid auto-rows-fr grid-cols-2 gap-3">
+            {building.amenities.map((amenity, index) => (
               <article
-                key={amenity.name}
-                className="flex min-h-[143px] flex-col justify-between rounded-[18px] bg-white p-4 shadow-card min-[451px]:min-h-[150px] min-[451px]:p-5"
+                key={index}
+                className="flex min-h-[143px] min-w-0 flex-col justify-between break-words rounded-[18px] bg-white p-4 shadow-card min-[451px]:min-h-[150px] min-[451px]:p-5"
               >
                 <div className="flex h-[43px] w-[43px] items-center justify-center rounded-[13px] bg-paperWarm text-[22px]">
                   {amenity.icon}
                 </div>
                 <div>
                   <h3 className="mt-5 text-sm font-semibold leading-tight min-[451px]:text-[15px]">
-                    {amenity.name}
+                    {amenity.title}
                   </h3>
                   <p className="mt-1 text-[11px] leading-4 text-[#99958f]">
                     {amenity.description}
@@ -83,27 +78,26 @@ export default function BuildingPage() {
           <div className="absolute -right-16 -top-20 h-44 w-44 rounded-full bg-white/[.035]" />
           <div className="relative">
             <div className="mb-2 text-[10px] font-bold uppercase tracking-[2px] text-[#aaa69f]">
-              Experiencia Ykonos
+              {building.servicesLabel}
             </div>
             <h2 className="mb-3 max-w-[430px] text-[25px] font-medium leading-[1.18]">
-              La comodidad de un departamento, con servicios de hotel.
+              {building.servicesTitle}
             </h2>
             <p className="m-0 max-w-[500px] text-[13px] leading-6 text-[#bdb9b2]">
-              El edificio suma servicios pensados para simplificar la estadía y
-              disfrutar Pinamar con mayor comodidad.
+              {building.servicesDescription}
             </p>
           </div>
         </section>
 
         <section>
           <SectionTitle title="Servicios">
-            Servicios disponibles en el edificio.
+            {building.servicesIntro}
           </SectionTitle>
 
           <div className="rounded-[20px] bg-white px-5 py-1 shadow-card">
-            {services.map((service) => (
+            {building.services.map((service, index) => (
               <div
-                key={service.title}
+                key={index}
                 className="flex items-center gap-3.5 border-b border-line py-4 last:border-b-0"
               >
                 <div className="w-9 text-center text-xl">{service.icon}</div>
@@ -121,9 +115,7 @@ export default function BuildingPage() {
         </section>
 
         <div className="mt-5 rounded-[14px] bg-white/55 px-4 py-3 text-[11px] leading-5 text-[#89857f]">
-          Los horarios, modalidades de uso y disponibilidad de algunos
-          amenities o servicios pueden variar. Ante cualquier duda, consultá con
-          conserjería.
+          {building.note}
         </div>
 
         <Footer />

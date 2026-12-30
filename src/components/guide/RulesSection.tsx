@@ -1,15 +1,11 @@
 import { Footer } from "@/components/Footer";
 import { PageHero } from "@/components/PageHero";
-import { rules } from "@/data/rules";
+import type { GuideRule } from "@/lib/guide-model";
 
-export const metadata = {
-  title: "Reglamento"
-};
-
-export default function RulesPage() {
+export function RulesSection({ homeHref, rules }: { homeHref: string; rules: GuideRule[] }) {
   return (
     <div className="page-shell">
-      <PageHero compact title="Reglamento" />
+      <PageHero homeHref={homeHref} compact title="Reglamento" />
 
       <main className="px-3.5 pb-11 pt-6 min-[431px]:px-4">
         <section className="mx-1 mb-5">

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { inventory } from "@/data/inventory";
+import type { InventoryGroup } from "@/lib/guide-model";
 
-export function InventoryList() {
+export function InventoryList({ inventory }: { inventory: InventoryGroup[] }) {
   const [openId, setOpenId] = useState(inventory[0]?.id ?? "");
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -29,7 +29,11 @@ export function InventoryList() {
     window.addEventListener("hashchange", syncFromHash);
 
     return () => window.removeEventListener("hashchange", syncFromHash);
-  }, []);
+  }, [inventory]);
+
+  if (!inventory.length) {
+    return <p className="rounded-xl bg-white p-5 text-sm">Todavía no hay artículos cargados.</p>;
+  }
 
   return (
     <>
@@ -104,9 +108,9 @@ export function InventoryList() {
 
             {openId === group.id ? (
               <div className="border-t border-line">
-                {group.items.map((item) => (
+                {group.items.map((item, index) => (
                   <div
-                    key={item.name}
+                    key={`${item.name}-${index}`}
                     className="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5 last:border-b-0"
                   >
                     <span className="text-sm font-medium">{item.name}</span>

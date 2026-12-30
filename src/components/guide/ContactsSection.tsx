@@ -1,15 +1,12 @@
 import { Footer } from "@/components/Footer";
 import { PageHero } from "@/components/PageHero";
-import { contacts, emergencies } from "@/data/contacts";
+import type { SharedGuide } from "@/lib/shared-guide";
+import type { GuideContact } from "@/lib/guide-model";
 
-export const metadata = {
-  title: "Contactos"
-};
-
-export default function ContactsPage() {
+export function ContactsSection({ homeHref, contacts, emergencies }: { homeHref: string; contacts: GuideContact[]; emergencies: SharedGuide["emergencies"] }) {
   return (
     <div className="page-shell">
-      <PageHero compact title="Contactos" />
+      <PageHero homeHref={homeHref} compact title="Contactos" />
 
       <main className="px-3.5 pb-11 pt-6 min-[431px]:px-4">
         <section className="mx-1 mb-5">
@@ -83,9 +80,9 @@ export default function ContactsPage() {
         <section className="overflow-hidden rounded-[18px] bg-white shadow-card">
           {emergencies.map((emergency) => (
             <a
-              key={emergency.number}
+              key={emergency.name}
               className="flex items-center gap-3 border-b border-[#eee] px-4 py-4 text-[#222] no-underline last:border-b-0"
-              href={`tel:${emergency.number}`}
+              href={`tel:${emergency.number.replace(/[^\d+]/g, "")}`}
             >
               <div className="w-10 text-center text-[21px]">{emergency.icon}</div>
               <div className="flex-1">
