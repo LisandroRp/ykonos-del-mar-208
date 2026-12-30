@@ -69,6 +69,16 @@ test("account management preserves existing data and enforces permissions", asyn
         { role: "owner", unit: "208", active: 1 }), "duplicate");
     });
 
+    await t.test("new departments accept digits and reject letters or number notation", async () => {
+      for (const number of ["208A", "A208", "1e3", "+208", "-208", "20.8", "1234567", ""]) {
+        assert.equal(await store.createUnit(number), false, number);
+        assert.equal(await store.getUnit(number), null, number);
+      }
+      assert.equal(await store.createUnit("309"), true);
+      assert.equal((await store.getUnit("309")).number, "309");
+      assert.equal(await store.createUnit("309"), false);
+    });
+
     await t.test("concurrent demotions preserve one active superadmin", async () => {
       const first = (await store.listAccounts()).find(({ username }) => username === "admin@example.com");
       const results = await Promise.all([

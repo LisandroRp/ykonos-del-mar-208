@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AccountAccessFields } from "@/components/admin/AccountAccessFields";
+import { UnitNumberField } from "@/components/admin/UnitNumberField";
 import { CreatePanel } from "@/components/admin/CreatePanel";
 import { ActionForm, Submit } from "@/components/admin/Forms";
 import { Panel } from "@/components/admin/Panel";
@@ -14,7 +15,7 @@ export const metadata = { title: "Administración" };
 export default async function Admin() {
   const user = await requireSuperadmin();
   const [units, accounts] = await Promise.all([listUnits(), listAccounts()]);
-  const unitOptions = units.map(({ number }) => ({ value: number, label: `Departamento ${number}` }));
+  const unitOptions = units.map(({ number }) => ({ value: number, label: number }));
   return (
     <Panel user={user}>
       <div className="panel-title">
@@ -50,7 +51,7 @@ export default async function Admin() {
         <div className="dashboard-forms">
           <CreatePanel title="Crear departamento">
             <ActionForm action={addUnit} className="panel-form">
-              <label>Número de departamento<input name="number" placeholder="Ej. 309" maxLength={7} required /></label>
+              <UnitNumberField />
               <Submit>Crear departamento</Submit>
             </ActionForm>
           </CreatePanel>

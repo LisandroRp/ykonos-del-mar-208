@@ -32,8 +32,8 @@ export function AccountAccessFields({ role: initialRole = "owner", unit, active 
         }} required />
       <p className="account-role-description">{description}</p>
       {role === "owner" && (
-        <SelectField label="Departamento" name="unit" defaultValue={unit ?? ""} required
-          options={[{ value: "", label: "Elegí un departamento", disabled: true }, ...units]} />
+        <SelectField label="Número de departamento" name="unit" defaultValue={unit ?? ""} required
+          options={[{ value: "", label: "Elegí un número", disabled: true }, ...units]} />
       )}
       {showActive && (
         <label className="account-active">

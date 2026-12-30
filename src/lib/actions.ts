@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { requireSuperadmin, requireUnitUser, signIn, signOut } from "./auth";
 import { isAccountEmail, isAccountPassword, PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH } from "./account-policy";
-import { guideFields, scheduleFields, timePattern, unitPattern, type GuideContent, type InventoryGroup, type GuideRule } from "./guide-model";
+import { guideFields, scheduleFields, timePattern, unitNumberPattern, unitPattern, type GuideContent, type InventoryGroup, type GuideRule } from "./guide-model";
 import { createUnit, getUnit, renewUnitLink, saveUnit } from "./store";
 
 const passwordError = `La contraseña debe tener de ${PASSWORD_MIN_LENGTH} a ${PASSWORD_MAX_LENGTH} caracteres.`;
@@ -34,8 +34,8 @@ export async function logout() {
 
 export async function addUnit(_: FormResult, form: FormData): Promise<FormResult> {
   await requireSuperadmin();
-  const number = read(form, "number").trim().toUpperCase();
-  if (!unitPattern.test(number)) return { error: "Ingresá hasta seis dígitos y, si corresponde, una letra al final." };
+  const number = read(form, "number").trim();
+  if (!unitNumberPattern.test(number)) return { error: "Ingresá un número de departamento de hasta seis dígitos." };
   if (!await createUnit(number)) return { error: "Ese departamento ya existe." };
   revalidatePath("/admin");
   redirect(`/${number}`);

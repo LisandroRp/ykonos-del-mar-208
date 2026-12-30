@@ -47,3 +47,4 @@ export const scheduleFields = ["checkIn", "checkOut"] as const;
 export const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 export const unitPattern = /^\d{1,6}[A-Z]?$/;
+export const unitNumberPattern = /^\d{1,6}$/;

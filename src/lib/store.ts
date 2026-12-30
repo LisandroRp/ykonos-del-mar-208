@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { database, type QueryConnection } from "./database";
 import type { AccountRole } from "./account-policy";
-import type { GuideContent } from "./guide-model";
+import { unitNumberPattern, type GuideContent } from "./guide-model";
 import type { SharedGuide } from "./shared-guide";
 import { newGuide } from "./guide-template";
 
@@ -60,6 +60,7 @@ export async function listAccounts() {
 }
 
 export async function createUnit(number: string) {
+  if (!unitNumberPattern.test(number)) return false;
   const { changes } = await (await database()).query(`
     INSERT INTO ykonos.units (number, contents, permanent, rotating, "renewedAt")
     VALUES ($1, $2, $3, $4, $5) ON CONFLICT(number) DO NOTHING
